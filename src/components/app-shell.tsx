@@ -2,6 +2,8 @@
 
 import {
   Boxes,
+  Building2,
+  KeyRound,
   LogOut,
   Menu,
   Smartphone,
@@ -12,6 +14,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { CurrentUserProvider } from "@/components/current-user";
 import { useTheme } from "@/components/theme/theme-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -30,6 +33,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { useI18n } from "@/i18n/provider";
 import { authApi } from "@/lib/api";
 import { getToken, logout, subscribeToToken } from "@/lib/auth";
+import { isSuperAdmin } from "@/lib/roles";
 import type { User } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { isMock } from "@/mock";
@@ -39,12 +43,19 @@ const PUBLIC_ROUTES = ["/login"];
 
 const navItems: {
   href: string;
-  label: keyof Pick<Dictionary["shell"], "offers" | "instances" | "groups">;
+  label: keyof Pick<
+    Dictionary["shell"],
+    "offers" | "instances" | "groups" | "credentials" | "tenants"
+  >;
   icon: LucideIcon;
+  /** Exibido só quando a função devolve `true` para o usuário logado. */
+  visible?: (user: User | null) => boolean;
 }[] = [
   { href: "/offer", label: "offers", icon: Tag },
   { href: "/instances", label: "instances", icon: Smartphone },
   { href: "/groups", label: "groups", icon: Users },
+  { href: "/credentials", label: "credentials", icon: KeyRound },
+  { href: "/tenants", label: "tenants", icon: Building2, visible: isSuperAdmin },
 ];
 
 /** `undefined` while hydrating (unknown), then the token or `null`. */
@@ -122,7 +133,7 @@ function AuthenticatedShell({ children }: { children: React.ReactNode }) {
           <Brand />
         </header>
         <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          {children}
+          <CurrentUserProvider user={user}>{children}</CurrentUserProvider>
         </main>
         {isMock() ? <MockBanner className="lg:left-64" /> : null}
       </div>
@@ -176,28 +187,30 @@ function SidebarContent({
 
       <nav aria-label={t.shell.navLabel} className="flex-1 px-3 py-2">
         <ul className="grid gap-1">
-          {navItems.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href || pathname.startsWith(`${href}/`);
+          {navItems
+            .filter((item) => !item.visible || item.visible(user))
+            .map(({ href, label, icon: Icon }) => {
+              const active = pathname === href || pathname.startsWith(`${href}/`);
 
-            return (
-              <li key={href}>
-                <Link
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-                    active
-                      ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                      : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                  )}
-                  href={href}
-                  onClick={onNavigate}
-                >
-                  <Icon aria-hidden className="size-4" />
-                  {t.shell[label]}
-                </Link>
-              </li>
-            );
-          })}
+              return (
+                <li key={href}>
+                  <Link
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                      active
+                        ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                        : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                    )}
+                    href={href}
+                    onClick={onNavigate}
+                  >
+                    <Icon aria-hidden className="size-4" />
+                    {t.shell[label]}
+                  </Link>
+                </li>
+              );
+            })}
         </ul>
       </nav>
 
@@ -268,6 +281,12 @@ function UserMenu({ user }: { user: User | null }) {
               <span className="block truncate font-medium">{user.name}</span>
               <span className="block truncate text-xs text-muted-foreground">
                 {user.email}
+              </span>
+              <span className="mt-1.5 block truncate text-xs text-muted-foreground">
+                {t.shell.tenant}: {user.tenant.name}
+              </span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {t.status.role[user.role]}
               </span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />

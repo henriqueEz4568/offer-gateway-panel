@@ -17,3 +17,15 @@ export function formatPercent(value: number | null | undefined, locale: Locale) 
     ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)}%`
     : "—";
 }
+
+/** Data e hora curtas no idioma do painel; "—" para valores ausentes ou inválidos. */
+export function formatDateTime(value: string | null | undefined, locale: Locale) {
+  const date = value ? new Date(value) : null;
+
+  return date && !Number.isNaN(date.getTime())
+    ? new Intl.DateTimeFormat(locale, {
+        dateStyle: "short",
+        timeStyle: "short",
+      }).format(date)
+    : "—";
+}

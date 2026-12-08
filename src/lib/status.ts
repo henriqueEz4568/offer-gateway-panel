@@ -1,6 +1,6 @@
 import type { BadgeVariant } from "@/components/ui/badge";
 import type { Dictionary } from "@/i18n/dictionaries";
-import type { GroupStatus } from "./types";
+import type { TenantStatus } from "./types";
 
 type StatusDisplay = { label: string; variant: BadgeVariant };
 type StatusLabels = Dictionary["status"];
@@ -23,21 +23,41 @@ export function getInstanceStatus(
     : { label: status, variant: "info" };
 }
 
-export const groupStatuses: GroupStatus[] = ["active", "pending", "disabled"];
+/** Grupo de envio ligado ou desligado (`isEnabled`). */
+export function getGroupState(
+  isEnabled: boolean,
+  labels: StatusLabels["group"],
+): StatusDisplay {
+  return isEnabled
+    ? { label: labels.enabled, variant: "success" }
+    : { label: labels.disabled, variant: "neutral" };
+}
 
-const groupStatusVariants: Record<GroupStatus, BadgeVariant> = {
+/** Credencial ativa ou inativa (`isActive`). */
+export function getCredentialState(
+  isActive: boolean,
+  labels: StatusLabels["credential"],
+): StatusDisplay {
+  return isActive
+    ? { label: labels.active, variant: "success" }
+    : { label: labels.inactive, variant: "neutral" };
+}
+
+export const tenantStatuses: TenantStatus[] = ["active", "pending", "suspended"];
+
+const tenantStatusVariants: Record<TenantStatus, BadgeVariant> = {
   active: "success",
   pending: "warning",
-  disabled: "neutral",
+  suspended: "destructive",
 };
 
-export function getGroupStatus(
-  status: GroupStatus,
-  labels: StatusLabels["group"],
+export function getTenantStatus(
+  status: TenantStatus,
+  labels: StatusLabels["tenant"],
 ): StatusDisplay {
   return {
     label: labels[status] ?? status,
-    variant: groupStatusVariants[status] ?? "info",
+    variant: tenantStatusVariants[status] ?? "info",
   };
 }
 

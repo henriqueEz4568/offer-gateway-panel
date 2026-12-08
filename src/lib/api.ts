@@ -3,15 +3,25 @@ import { getToken, logout } from "./auth";
 import { isMock, mockAdapter } from "@/mock";
 import { getApiUrl } from "./env";
 import type {
+  ChannelType,
+  CreateCredentialPayload,
+  CreateOfferGroupPayload,
+  CreateTenantPayload,
+  Credential,
   EvolutionGroup,
-  GroupStatus,
   ImportGroupsResponse,
   Instance,
-  LinkedGroup,
   Offer,
+  OfferGroup,
+  ProviderType,
   ResetGroupsResponse,
   SendOfferPayload,
   SendOfferResponse,
+  Tenant,
+  TenantStatus,
+  UpdateCredentialPayload,
+  UpdateOfferGroupPayload,
+  UpdateTenantPayload,
   User,
 } from "./types";
 
@@ -126,32 +136,18 @@ export const instancesApi = {
   },
 };
 
+type Pagination = { page?: number; limit?: number };
+
+/** Grupos vindos da Evolution API (WhatsApp): consulta, importação e vínculo. */
 export const groupsApi = {
-  async list(params: {
-    source: "database" | "evolution";
-    instance_name?: string;
-    search?: string;
-  }) {
-    const { data } = await api.get<(EvolutionGroup | LinkedGroup)[]>(
-      "/evolution/groups",
-      { params },
-    );
-    return data;
-  },
   async listEvolution(params: { instance_name?: string; search?: string }) {
     const { data } = await api.get<EvolutionGroup[]>("/evolution/groups", {
       params: { ...params, source: "evolution" },
     });
     return data;
   },
-  async listLinked() {
-    const { data } = await api.get<LinkedGroup[]>("/evolution/groups", {
-      params: { source: "database" },
-    });
-    return data;
-  },
   async importAll(
-    payload: { instance_name?: string; status?: GroupStatus },
+    payload: { instance_name?: string; is_enabled?: boolean },
     params?: { search?: string },
   ) {
     const { data } = await api.post<ImportGroupsResponse>(
@@ -170,12 +166,81 @@ export const groupsApi = {
   },
   async link(
     groupId: string,
-    payload: { instance_name?: string; status?: GroupStatus },
+    payload: { instance_name?: string; is_enabled?: boolean },
   ) {
-    const { data } = await api.post<LinkedGroup>(
+    const { data } = await api.post<OfferGroup>(
       `/evolution/groups/${encodeURIComponent(groupId)}/link`,
       payload,
     );
     return data;
+  },
+};
+
+/** Destinos de envio do tenant (WhatsApp, Telegram e Discord). */
+export const offerGroupsApi = {
+  async list(
+    params: {
+      channel?: ChannelType;
+      is_enabled?: boolean;
+      instance_id?: number;
+    } & Pagination = {},
+  ) {
+    const { data } = await api.get<OfferGroup[]>("/offer-groups", { params });
+    return data;
+  },
+  async create(payload: CreateOfferGroupPayload) {
+    const { data } = await api.post<OfferGroup>("/offer-groups", payload);
+    return data;
+  },
+  async update(id: string, payload: UpdateOfferGroupPayload) {
+    const { data } = await api.patch<OfferGroup>(`/offer-groups/${id}`, payload);
+    return data;
+  },
+  async delete(id: string) {
+    await api.delete(`/offer-groups/${id}`);
+  },
+};
+
+/** Credenciais de provedores do tenant (a API nunca devolve os segredos). */
+export const credentialsApi = {
+  async list(
+    params: { provider?: ProviderType; is_active?: boolean } & Pagination = {},
+  ) {
+    const { data } = await api.get<Credential[]>("/credentials", { params });
+    return data;
+  },
+  async create(payload: CreateCredentialPayload) {
+    const { data } = await api.post<Credential>("/credentials", payload);
+    return data;
+  },
+  async update(id: string, payload: UpdateCredentialPayload) {
+    const { data } = await api.patch<Credential>(`/credentials/${id}`, payload);
+    return data;
+  },
+  async delete(id: string) {
+    await api.delete(`/credentials/${id}`);
+  },
+};
+
+/** Gestão de tenants (somente super admin, exceto `current`). */
+export const tenantsApi = {
+  async current() {
+    const { data } = await api.get<Tenant>("/tenants/current");
+    return data;
+  },
+  async list(params: { status?: TenantStatus } & Pagination = {}) {
+    const { data } = await api.get<Tenant[]>("/tenants", { params });
+    return data;
+  },
+  async create(payload: CreateTenantPayload) {
+    const { data } = await api.post<Tenant>("/tenants", payload);
+    return data;
+  },
+  async update(id: string, payload: UpdateTenantPayload) {
+    const { data } = await api.patch<Tenant>(`/tenants/${id}`, payload);
+    return data;
+  },
+  async delete(id: string) {
+    await api.delete(`/tenants/${id}`);
   },
 };

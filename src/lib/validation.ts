@@ -1,5 +1,5 @@
 import type { Dictionary } from "@/i18n/dictionaries";
-import type { GroupStatus } from "./types";
+import type { ProviderType } from "./types";
 
 type Messages = Dictionary["validation"];
 
@@ -48,8 +48,59 @@ export function validateBrazilPhone(value: string, messages: Messages) {
   return null;
 }
 
-export function validateGroupStatus(value: string): value is GroupStatus {
-  return value === "disabled" || value === "active" || value === "pending";
+const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Slug de tenant: letras minúsculas, números e hífens (mesma regra da API). */
+export function validateSlug(value: string, messages: Messages) {
+  if (!slugRegex.test(value.trim())) {
+    return messages.slug;
+  }
+
+  return null;
+}
+
+/**
+ * Campos de `credentials` por provedor, na ordem exibida no formulário.
+ * `required: "any"` significa que basta preencher um dos campos do grupo.
+ */
+export const credentialFields: Record<
+  ProviderType,
+  { fields: string[]; required: "all" | "any" }
+> = {
+  shopee: { fields: ["appId", "appSecret"], required: "all" },
+  openai: { fields: ["apiKey"], required: "all" },
+  telegram: { fields: ["botToken"], required: "all" },
+  discord: { fields: ["botToken", "webhookUrl"], required: "any" },
+  evolution: { fields: ["apiKey"], required: "all" },
+};
+
+/** Campos preenchidos (sem espaços nas pontas) do provedor informado. */
+export function pickCredentials(
+  provider: ProviderType,
+  values: Record<string, string>,
+): Record<string, string> {
+  return Object.fromEntries(
+    credentialFields[provider].fields
+      .map((field) => [field, values[field]?.trim() ?? ""])
+      .filter(([, value]) => value),
+  );
+}
+
+/** Mensagem de erro quando faltam campos obrigatórios, senão `null`. */
+export function validateCredentials(
+  provider: ProviderType,
+  values: Record<string, string>,
+  messages: Messages,
+) {
+  const { fields, required } = credentialFields[provider];
+  const filled = Object.keys(pickCredentials(provider, values));
+
+  if (required === "any") {
+    return filled.length > 0 ? null : messages.credentialsAny(fields.join(", "));
+  }
+
+  const missing = fields.filter((field) => !filled.includes(field));
+  return missing.length ? messages.credentialsMissing(missing.join(", ")) : null;
 }
 
 /** API message when present (shown as sent by the API), otherwise `fallback`. */

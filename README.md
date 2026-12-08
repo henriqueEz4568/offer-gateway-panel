@@ -6,12 +6,25 @@ O tema é **white-label**: as cores primária e secundária, o nome e o logo vê
 
 ## Funcionalidades
 
-- **Ofertas**: filtros por provedor, ID e busca; miniatura, preço, comissão e valor a receber; envio por linha ou pelo formulário para um grupo salvo; paginação.
-- **Instâncias**: listagem do banco ou direto da Evolution API, criação, conexão (QR code e pairing code) e exclusão com confirmação.
-- **Grupos**: consulta na Evolution API e salvamento com status (ativo, pendente, desativado).
+- **Multi-tenant**: cada usuário pertence a um tenant; o menu da conta mostra o tenant e o papel. Páginas e ações respeitam o papel (`super_admin`, `tenant_admin`, `tenant_member`).
+- **Ofertas**: filtros por provedor, ID e busca; miniatura, preço, comissão e valor a receber; envio para um grupo de WhatsApp ligado, pela instância do próprio grupo; paginação.
+- **Instâncias**: listagem do banco (do seu tenant) ou direto da Evolution API, criação, conexão (QR code e pairing code) e exclusão com confirmação.
+- **Grupos**: destinos de envio do tenant. Grupos de WhatsApp vêm da Evolution API; chats do Telegram e canais do Discord são cadastrados com uma credencial. Cada grupo pode ser ligado ou desligado.
+- **Credenciais**: chaves de Telegram, Discord, Shopee, OpenAI e Evolution do tenant, com os campos exigidos por provedor. Os segredos nunca voltam da API.
+- **Tenants** (somente super admin): criação, suspensão, reativação e exclusão.
 - **Tema**: cores da API com contraste WCAG garantido, modo claro/escuro/sistema sem flash na carga.
 - **Idiomas**: inglês (padrão), português (Brasil) e espanhol, com seletor na sidebar e no login.
 - **UX**: sidebar responsiva (drawer no mobile), skeletons, empty states, toasts, foco e erros acessíveis.
+
+### Papéis
+
+| Papel | Grupos e credenciais | Tenants |
+| --- | --- | --- |
+| `super_admin` | Lê e altera | Gerencia todos |
+| `tenant_admin` | Lê e altera | — |
+| `tenant_member` | Só lê | — |
+
+O cadastro pela API cria usuários `tenant_member`; promova um admin no banco (veja o `src/docs/api.md` do `offer-gateway`).
 
 ## Stack
 
@@ -123,6 +136,8 @@ yarn start:release   # build + start com NEXT_PUBLIC_NODE_ENV=release
 ```
 
 Não é preciso definir `NEXT_PUBLIC_API_URL`.
+
+No modo release o usuário demo é `super_admin`, então todas as páginas (inclusive Tenants) aparecem. As rotas simuladas seguem as regras da API: devolvem `404`/`409` nos mesmos casos e nunca retornam os segredos das credenciais.
 
 - `isMock()` (`src/mock/index.ts`) verifica só `NEXT_PUBLIC_NODE_ENV === "release"`. Sem essa variável (por exemplo, em produção com `NODE_ENV=production`), o painel chama a API normalmente.
 - O `NODE_ENV` não é usado para ligar o mock: o Next só aceita `production`, `development` e `test` (`environment-variables.md`), define o valor antes de ler o `.env` e, no código do navegador, sempre o troca por `development` ou `production`. Variáveis com prefixo `NEXT_PUBLIC_` chegam ao navegador normalmente.

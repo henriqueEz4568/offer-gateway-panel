@@ -11,10 +11,10 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Select } from "@/components/ui/input";
 import { toast } from "@/components/ui/toaster";
 import { useI18n } from "@/i18n/provider";
-import { groupsApi, offersApi } from "@/lib/api";
+import { offerGroupsApi, offersApi } from "@/lib/api";
 import { formatCurrency, formatPercent } from "@/lib/format";
 import { getOfferStatus } from "@/lib/status";
-import type { LinkedGroup, Offer } from "@/lib/types";
+import type { Offer, OfferGroup } from "@/lib/types";
 import {
   formatApiError,
   required,
@@ -41,7 +41,7 @@ export default function OfferPage() {
   const [to, setTo] = useState("");
   const [delay, setDelay] = useState("");
   const [sendErrors, setSendErrors] = useState<SendErrors>({});
-  const [groups, setGroups] = useState<LinkedGroup[]>([]);
+  const [groups, setGroups] = useState<OfferGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingGroups, setLoadingGroups] = useState(true);
   const [sendingOfferId, setSendingOfferId] = useState<string | null>(null);
@@ -86,8 +86,9 @@ export default function OfferPage() {
   }
 
   function loadGroups() {
-    return groupsApi
-      .listLinked()
+    // O envio de ofertas usa a Evolution API: só grupos de WhatsApp ligados.
+    return offerGroupsApi
+      .list({ channel: "whatsapp", is_enabled: true, limit: 100 })
       .then(setGroups)
       .catch((err) => {
         toast.error(t.offers.loadGroupsError, {
@@ -136,9 +137,12 @@ export default function OfferPage() {
     setSendingOfferId(offerId);
 
     try {
+      const group = groups.find((item) => item.externalId === to.trim());
       const data = await offersApi.send({
         offerId: offerId.trim(),
         to: to.trim(),
+        // Envia pela instância do próprio grupo, quando ele tem uma.
+        ...(group?.instance ? { instance_name: group.instance.name } : {}),
         ...(delay.trim() ? { delay: Number(delay) } : {}),
       });
       toast.success(t.offers.sent, {
@@ -242,7 +246,7 @@ export default function OfferPage() {
   ];
 
   const groupOptions = groups.map((group) => ({
-    label: `${group.name} (${t.status.group[group.status] ?? group.status})`,
+    label: group.instance ? `${group.name} (${group.instance.name})` : group.name,
     value: group.externalId,
   }));
 
