@@ -62,7 +62,6 @@ export default function CredentialsPage() {
         });
       })
       .finally(() => setLoading(false));
-    // Initial load only; later changes update the list locally.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

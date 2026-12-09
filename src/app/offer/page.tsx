@@ -86,7 +86,6 @@ export default function OfferPage() {
   }
 
   function loadGroups() {
-    // O envio de ofertas usa a Evolution API: só grupos de WhatsApp ligados.
     return offerGroupsApi
       .list({ channel: "whatsapp", is_enabled: true, limit: 100 })
       .then(setGroups)
@@ -141,7 +140,6 @@ export default function OfferPage() {
       const data = await offersApi.send({
         offerId: offerId.trim(),
         to: to.trim(),
-        // Envia pela instância do próprio grupo, quando ele tem uma.
         ...(group?.instance ? { instance_name: group.instance.name } : {}),
         ...(delay.trim() ? { delay: Number(delay) } : {}),
       });

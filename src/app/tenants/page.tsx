@@ -25,7 +25,6 @@ import { getTenantStatus } from "@/lib/status";
 import type { Tenant } from "@/lib/types";
 import { formatApiError, required, validateSlug } from "@/lib/validation";
 
-/** O tenant padrão e o do próprio usuário não podem ser excluídos (a API recusa). */
 function canDelete(tenant: Tenant, currentTenantId?: string) {
   return tenant.slug !== "default" && tenant.id !== currentTenantId;
 }
@@ -53,7 +52,6 @@ export default function TenantsPage() {
         });
       })
       .finally(() => setLoading(false));
-    // Loads once the user is known to be a super admin.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allowed]);
 

@@ -25,7 +25,6 @@ import {
 type Params = Record<string, string | undefined>;
 type Body = Record<string, unknown>;
 
-/** Erro HTTP simulado: o adapter devolve o status e a mensagem como a API. */
 export class MockHttpError extends Error {
   constructor(
     readonly status: number,
@@ -337,7 +336,6 @@ function createCredential(body: Body): Credential {
 
   counters.credentialId += 1;
 
-  // Os segredos (`body.credentials`) são descartados: a API nunca os devolve.
   const credential: Credential = {
     id: newId(),
     dbId: counters.credentialId,
@@ -372,7 +370,6 @@ function deleteCredential(id: string) {
 
   credentials.splice(credentials.indexOf(credential), 1);
 
-  // Como na API: os grupos que usam a credencial são excluídos junto.
   for (let index = offerGroups.length - 1; index >= 0; index -= 1) {
     if (offerGroups[index].credential?.id === id) offerGroups.splice(index, 1);
   }

@@ -7,7 +7,6 @@ export type UserRole = "super_admin" | "tenant_admin" | "tenant_member";
 
 export type TenantStatus = "active" | "suspended" | "pending";
 
-/** Resumo do tenant que acompanha outros recursos. `id` é o uuid. */
 export type TenantSummary = {
   id: string;
   dbId?: number;
@@ -105,7 +104,6 @@ export type ProviderType =
   | "discord"
   | "evolution";
 
-/** Credencial de provedor. A API nunca devolve o conteúdo de `credentials`. */
 export type CredentialSummary = {
   id: string;
   dbId?: number;
@@ -123,10 +121,6 @@ export type Credential = CredentialSummary & {
   removed?: string | null;
 };
 
-/**
- * Destino de envio do tenant (grupo de WhatsApp, chat do Telegram ou canal do
- * Discord). `id` é o uuid; `externalId` é o id no provedor.
- */
 export type OfferGroup = {
   id: string;
   dbId?: number;

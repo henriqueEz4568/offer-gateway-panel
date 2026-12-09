@@ -104,7 +104,6 @@ describe("display helpers", () => {
 
 describe("release mode routes", () => {
   beforeEach(() => {
-    // Os dados do mock ficam em memória no módulo: cada teste parte do zero.
     vi.resetModules();
   });
 

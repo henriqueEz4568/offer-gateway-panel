@@ -48,7 +48,6 @@ function isOfferGroup(group: GroupRow): group is OfferGroup {
   return "externalId" in group;
 }
 
-/** Instância (WhatsApp) ou credencial (Telegram/Discord) usada no envio. */
 function sentVia(group: OfferGroup) {
   return group.instance?.name ?? group.credential?.label ?? "—";
 }
@@ -436,7 +435,6 @@ export default function GroupsPage() {
   );
 }
 
-/** Cria um destino de Telegram ou Discord ligado a uma credencial do tenant. */
 function CreateGroupModal({
   onCreated,
   onOpenChange,

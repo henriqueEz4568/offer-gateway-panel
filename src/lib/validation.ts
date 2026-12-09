@@ -50,7 +50,6 @@ export function validateBrazilPhone(value: string, messages: Messages) {
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Slug de tenant: letras minúsculas, números e hífens (mesma regra da API). */
 export function validateSlug(value: string, messages: Messages) {
   if (!slugRegex.test(value.trim())) {
     return messages.slug;
@@ -59,10 +58,6 @@ export function validateSlug(value: string, messages: Messages) {
   return null;
 }
 
-/**
- * Campos de `credentials` por provedor, na ordem exibida no formulário.
- * `required: "any"` significa que basta preencher um dos campos do grupo.
- */
 export const credentialFields: Record<
   ProviderType,
   { fields: string[]; required: "all" | "any" }
@@ -74,7 +69,6 @@ export const credentialFields: Record<
   evolution: { fields: ["apiKey"], required: "all" },
 };
 
-/** Campos preenchidos (sem espaços nas pontas) do provedor informado. */
 export function pickCredentials(
   provider: ProviderType,
   values: Record<string, string>,
@@ -86,7 +80,6 @@ export function pickCredentials(
   );
 }
 
-/** Mensagem de erro quando faltam campos obrigatórios, senão `null`. */
 export function validateCredentials(
   provider: ProviderType,
   values: Record<string, string>,

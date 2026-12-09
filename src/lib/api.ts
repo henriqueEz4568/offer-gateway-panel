@@ -138,7 +138,6 @@ export const instancesApi = {
 
 type Pagination = { page?: number; limit?: number };
 
-/** Grupos vindos da Evolution API (WhatsApp): consulta, importação e vínculo. */
 export const groupsApi = {
   async listEvolution(params: { instance_name?: string; search?: string }) {
     const { data } = await api.get<EvolutionGroup[]>("/evolution/groups", {
@@ -176,7 +175,6 @@ export const groupsApi = {
   },
 };
 
-/** Destinos de envio do tenant (WhatsApp, Telegram e Discord). */
 export const offerGroupsApi = {
   async list(
     params: {
@@ -201,7 +199,6 @@ export const offerGroupsApi = {
   },
 };
 
-/** Credenciais de provedores do tenant (a API nunca devolve os segredos). */
 export const credentialsApi = {
   async list(
     params: { provider?: ProviderType; is_active?: boolean } & Pagination = {},
@@ -222,7 +219,6 @@ export const credentialsApi = {
   },
 };
 
-/** Gestão de tenants (somente super admin, exceto `current`). */
 export const tenantsApi = {
   async current() {
     const { data } = await api.get<Tenant>("/tenants/current");

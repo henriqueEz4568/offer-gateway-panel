@@ -12,7 +12,6 @@ export const mockAdapter: AxiosAdapter = async (config) => {
 
   const method = (config.method ?? "get").toUpperCase();
   const url = new URL(config.url ?? "/", "http://mock");
-  // Como numa query string real: tudo vira texto e valores ausentes somem.
   const params: Record<string, string> = Object.fromEntries(
     Object.entries({
       ...Object.fromEntries(url.searchParams),
@@ -26,14 +25,12 @@ export const mockAdapter: AxiosAdapter = async (config) => {
   let result: unknown;
 
   try {
-    // Rota não mapeada também passa: GET devolve lista vazia, o resto {}.
     result =
       handleRoute(method, url.pathname, params, body) ??
       (method === "GET" ? [] : {});
   } catch (error) {
     if (!(error instanceof MockHttpError)) throw error;
 
-    // Mesmo formato de erro da API, para `formatApiError` mostrar a mensagem.
     const data = { statusCode: error.status, message: error.message };
     throw new AxiosError(error.message, undefined, config, undefined, {
       data,

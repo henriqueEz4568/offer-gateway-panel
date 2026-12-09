@@ -23,7 +23,6 @@ export function getInstanceStatus(
     : { label: status, variant: "info" };
 }
 
-/** Grupo de envio ligado ou desligado (`isEnabled`). */
 export function getGroupState(
   isEnabled: boolean,
   labels: StatusLabels["group"],
@@ -33,7 +32,6 @@ export function getGroupState(
     : { label: labels.disabled, variant: "neutral" };
 }
 
-/** Credencial ativa ou inativa (`isActive`). */
 export function getCredentialState(
   isActive: boolean,
   labels: StatusLabels["credential"],

@@ -48,7 +48,6 @@ const navItems: {
     "offers" | "instances" | "groups" | "credentials" | "tenants"
   >;
   icon: LucideIcon;
-  /** Exibido só quando a função devolve `true` para o usuário logado. */
   visible?: (user: User | null) => boolean;
 }[] = [
   { href: "/offer", label: "offers", icon: Tag },

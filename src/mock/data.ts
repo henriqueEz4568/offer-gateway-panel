@@ -51,7 +51,6 @@ export function toTenantSummary(tenant: Tenant): TenantSummary {
 
 const demoTenant = toTenantSummary(tenants[0]);
 
-// Super admin para que todas as páginas apareçam no modo release.
 export const user: User = {
   id: "mock-user",
   dbId: 1,

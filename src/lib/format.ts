@@ -18,7 +18,6 @@ export function formatPercent(value: number | null | undefined, locale: Locale) 
     : "—";
 }
 
-/** Data e hora curtas no idioma do painel; "—" para valores ausentes ou inválidos. */
 export function formatDateTime(value: string | null | undefined, locale: Locale) {
   const date = value ? new Date(value) : null;
 
