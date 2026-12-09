@@ -17,3 +17,14 @@ export function formatPercent(value: number | null | undefined, locale: Locale) 
     ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)}%`
     : "—";
 }
+
+export function formatDateTime(value: string | null | undefined, locale: Locale) {
+  const date = value ? new Date(value) : null;
+
+  return date && !Number.isNaN(date.getTime())
+    ? new Intl.DateTimeFormat(locale, {
+        dateStyle: "short",
+        timeStyle: "short",
+      }).format(date)
+    : "—";
+}

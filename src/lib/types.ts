@@ -3,11 +3,34 @@ export type ApiError = {
   message?: string | string[];
 };
 
+export type UserRole = "super_admin" | "tenant_admin" | "tenant_member";
+
+export type TenantStatus = "active" | "suspended" | "pending";
+
+export type TenantSummary = {
+  id: string;
+  dbId?: number;
+  name: string;
+  slug: string;
+  status: TenantStatus;
+};
+
+export type Tenant = TenantSummary & {
+  plan?: string;
+  offerGroups: Omit<OfferGroup, "tenant">[];
+  created: string;
+  modified: string;
+  removed?: string | null;
+};
+
 export type User = {
   id: string;
   dbId: number;
   name: string;
   email: string;
+  tenant: TenantSummary;
+  role: UserRole;
+  status: "active" | "disabled";
   created: string;
   modified: string;
 };
@@ -49,6 +72,7 @@ export type SendOfferResponse = {
 export type Instance = {
   id: number;
   externalId: string;
+  tenant?: TenantSummary;
   type: string;
   name: string;
   number?: number;
@@ -71,29 +95,102 @@ export type EvolutionGroup = {
   name: string;
 };
 
-export type LinkedGroup = {
-  id: number;
-  externalId: string;
-  name: string;
-  status: "disabled" | "active" | "pending";
-  created: string;
-  modified: string;
+export type ChannelType = "whatsapp" | "telegram" | "discord";
+
+export type ProviderType =
+  | "shopee"
+  | "openai"
+  | "telegram"
+  | "discord"
+  | "evolution";
+
+export type CredentialSummary = {
+  id: string;
+  dbId?: number;
+  provider: ProviderType;
+  label: string;
 };
 
-export type GroupStatus = LinkedGroup["status"];
+export type Credential = CredentialSummary & {
+  tenant: TenantSummary;
+  baseUrl?: string;
+  isActive: boolean;
+  lastValidatedAt?: string;
+  created: string;
+  modified: string;
+  removed?: string | null;
+};
+
+export type OfferGroup = {
+  id: string;
+  dbId?: number;
+  externalId: string;
+  channel: ChannelType;
+  name: string;
+  isEnabled: boolean;
+  tenant: TenantSummary;
+  credential?: CredentialSummary;
+  instance?: { dbId?: number; externalId: string; name: string };
+  settings?: Record<string, unknown>;
+  created: string;
+  modified: string;
+  removed?: string | null;
+};
 
 export type ImportGroupsResponse = {
   total: number;
   created: number;
   existing: number;
-  groups: LinkedGroup[];
+  groups: OfferGroup[];
 };
 
 export type ResetGroupsResponse = {
   total: number;
   created: number;
   updated: number;
-  deleted: number;
-  groups: LinkedGroup[];
-  deletedGroups: LinkedGroup[];
+  groups: OfferGroup[];
+};
+
+export type CreateOfferGroupPayload = {
+  channel: ChannelType;
+  external_id: string;
+  name: string;
+  instance_id?: number;
+  credential_id?: string;
+  settings?: Record<string, unknown>;
+  is_enabled?: boolean;
+};
+
+export type UpdateOfferGroupPayload = {
+  name?: string;
+  settings?: Record<string, unknown> | null;
+  is_enabled?: boolean;
+};
+
+export type CreateCredentialPayload = {
+  provider: ProviderType;
+  label?: string;
+  credentials: Record<string, string>;
+  base_url?: string;
+  is_active?: boolean;
+};
+
+export type UpdateCredentialPayload = {
+  label?: string;
+  credentials?: Record<string, string>;
+  base_url?: string | null;
+  is_active?: boolean;
+};
+
+export type CreateTenantPayload = {
+  name: string;
+  slug: string;
+  status?: TenantStatus;
+  plan?: string;
+};
+
+export type UpdateTenantPayload = {
+  name?: string;
+  plan?: string | null;
+  status?: "active" | "suspended";
 };

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { defaultLocale, isLocale, locales } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
 import { formatCurrency } from "@/lib/format";
-import { getGroupStatus, getInstanceStatus } from "@/lib/status";
+import { getGroupState, getInstanceStatus, getTenantStatus } from "@/lib/status";
 import { formatApiError, required } from "@/lib/validation";
 
 /**
@@ -84,7 +84,15 @@ describe("locale-aware helpers", () => {
       label: "qrcode",
       variant: "info",
     });
-    expect(getGroupStatus("pending", dictionaries["pt-BR"].status.group).label).toBe("Pendente");
+    expect(getGroupState(true, dictionaries["pt-BR"].status.group)).toEqual({
+      label: "Ligado",
+      variant: "success",
+    });
+    expect(getGroupState(false, dictionaries.en.status.group).label).toBe("Disabled");
+    expect(getTenantStatus("suspended", dictionaries.es.status.tenant)).toEqual({
+      label: "Suspendido",
+      variant: "destructive",
+    });
   });
 
   it("format BRL amounts with the locale's number format", () => {
