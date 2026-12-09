@@ -24,7 +24,7 @@ O tema é **white-label**: as cores primária e secundária, o nome e o logo vê
 | `tenant_admin` | Lê e altera | — |
 | `tenant_member` | Só lê | — |
 
-O cadastro pela API cria usuários `tenant_member`; promova um admin no banco (veja o `src/docs/api.md` do `offer-gateway`).
+O papel é definido no cadastro da API (`POST /auth/sign_up` com `role`; com a API key é possível criar qualquer papel). Sem `role`, o usuário nasce `tenant_member` e vê o painel só para leitura.
 
 ## Stack
 
